@@ -4,71 +4,420 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BANKSHIELD AI | Bank Domain Security</title>
+    <meta name="description" content="BANKSHIELD AI - Early warning system for lookalike bank domains.">
+    <title>BANKSHIELD AI | Domain Protection</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <nav class="navbar">
-        <div class="logo">🛡️ BANKSHIELD AI</div>
-        <div class="nav-links">
+    <!-- NAVIGATION -->
+    <header class="navbar">
+        <a href="#home" class="logo">
+            <span class="logo-icon">🛡️</span>
+            BANKSHIELD <span>AI</span>
+        </a>
+
+        <nav class="nav-links">
             <a href="#home">Home</a>
-            <a href="#scanner">Domain Scanner</a>
-            <a href="#about">About</a>
-        </div>
-    </nav>
+            <a href="#scanner">Scanner</a>
+            <a href="#watchlist">Watchlist</a>
+            <a href="#about">How it works</a>
+            <a href="#action">Take action</a>
+        </nav>
 
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <p class="tagline">AI-POWERED CYBERSECURITY</p>
-            <h1>Protecting Banking<br>
-                <span>One Domain at a Time.</span>
-            </h1>
-            <p>
-                Detect lookalike bank domains and identify
-                potential phishing threats with intelligent
-                domain analysis.
-            </p>
-            <a href="#scanner" class="main-btn">Scan a Domain →</a>
-        </div>
-    </section>
+        <a href="#scanner" class="nav-button">Launch Scanner ↗</a>
+    </header>
 
-    <section class="scanner" id="scanner">
-        <p class="tagline">THREAT DETECTION</p>
-        <h2>Bank Domain Scanner</h2>
-        <p>Enter a domain to check for suspicious similarities.</p>
 
-        <div class="scan-box">
-            <input type="text" id="domainInput"
-                placeholder="Enter domain (example.com)">
-            <button onclick="scanDomain()">Analyze Domain</button>
-        </div>
+    <!-- HERO SECTION -->
+    <main>
 
-        <div id="result"></div>
-    </section>
+        <section class="hero" id="home">
 
-    <section class="about" id="about">
-        <h2>Why BANKSHIELD AI?</h2>
-        <div class="features">
-            <div class="feature">
-                <h3>🔍 Domain Detection</h3>
-                <p>Identify suspicious domain similarities.</p>
+            <div class="hero-content">
+
+                <div class="tagline">
+                    <span class="live-dot"></span>
+                    INTELLIGENT DOMAIN PROTECTION
+                </div>
+
+                <h1>
+                    One wrong letter can put a
+                    <span>bank at risk.</span>
+                </h1>
+
+                <p>
+                    Fake bank domains can look almost identical to
+                    legitimate websites. BANKSHIELD AI identifies
+                    suspicious lookalike domains before customers
+                    trust them.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="#scanner" class="main-btn">
+                        Scan a Domain →
+                    </a>
+
+                    <a href="#about" class="secondary-btn">
+                        Explore Platform
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div>
+                        <h3>01</h3>
+                        <p>Domain Analysis</p>
+                    </div>
+
+                    <div>
+                        <h3>02</h3>
+                        <p>Risk Detection</p>
+                    </div>
+
+                    <div>
+                        <h3>03</h3>
+                        <p>Early Warning</p>
+                    </div>
+                </div>
+
             </div>
-            <div class="feature">
-                <h3>🧠 Risk Analysis</h3>
-                <p>Evaluate potential impersonation indicators.</p>
-            </div>
-            <div class="feature">
-                <h3>🚨 Early Warning</h3>
-                <p>Help users recognize potential phishing threats.</p>
-            </div>
-        </div>
-    </section>
 
-    <footer>
-        <p>© 2026 BANKSHIELD AI | Cybersecurity Innovation Project</p>
+
+            <!-- HERO VISUAL -->
+            <div class="hero-visual">
+
+                <div class="visual-glow"></div>
+
+                <div class="shield-card">
+
+                    <div class="shield-symbol">🛡️</div>
+
+                    <div class="security-label">
+                        <span class="live-dot"></span>
+                        SECURITY MONITOR
+                    </div>
+
+                    <h2>Domain Watch</h2>
+
+                    <p>Lookalike detection preview</p>
+
+                    <div class="domain-example safe">
+                        <span>●</span>
+                        suryabank.in
+                        <strong>REFERENCE</strong>
+                    </div>
+
+                    <div class="domain-example danger">
+                        <span>●</span>
+                        sury4bank.in
+                        <strong>REVIEW</strong>
+                    </div>
+
+                    <div class="visual-footer">
+                        <span>◈ Pattern Analysis</span>
+                        <span>ACTIVE</span>
+                    </div>
+
+                </div>
+
+                <div class="floating-label label-one">
+                    ⚡ Similarity Detection
+                </div>
+
+                <div class="floating-label label-two">
+                    ◉ Early Warning
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SCANNER SECTION -->
+        <section class="scanner-section" id="scanner">
+
+            <div class="section-heading">
+                <span class="section-tag">01 / DOMAIN INTELLIGENCE</span>
+
+                <h2>Lookalike Domain Scanner</h2>
+
+                <p>
+                    Compare suspicious domains against your supplied
+                    official bank domains and identify possible
+                    impersonation patterns.
+                </p>
+            </div>
+
+
+            <div class="scanner-card">
+
+                <div class="scanner-top">
+                    <div>
+                        <span class="status-dot"></span>
+                        <strong>DOMAIN ANALYSIS ENGINE</strong>
+                    </div>
+
+                    <span class="engine-version">BANKSHIELD v1.0</span>
+                </div>
+
+
+                <div class="input-grid">
+
+                    <div class="input-group">
+
+                        <label for="officialDomains">
+                            OFFICIAL BANK DOMAINS
+                        </label>
+
+                        <p>Enter reference domains separated by commas.</p>
+
+                        <textarea
+                            id="officialDomains"
+                            placeholder="suryabank.in, examplebank.com"
+                        >suryabank.in</textarea>
+
+                    </div>
+
+
+                    <div class="input-group">
+
+                        <label for="suspiciousDomains">
+                            SUSPICIOUS DOMAINS / LINKS
+                        </label>
+
+                        <p>Enter one suspicious domain or URL per line.</p>
+
+                        <textarea
+                            id="suspiciousDomains"
+                            placeholder="sury4bank.in&#10;suryabank-kyc.com&#10;suryabamk.in"
+                        >sury4bank.in
+suryabank-kyc.com
+suryabamk.in
+suryabank.in.verify-login.xyz
+weather-news.org</textarea>
+
+                    </div>
+
+                </div>
+
+
+                <div class="scanner-actions">
+
+                    <button
+                        class="scan-button"
+                        onclick="scanDomains()"
+                    >
+                        <span>⌕</span>
+                        Check Domains
+                    </button>
+
+                    <span class="privacy-note">
+                        ◈ Local text-based analysis
+                    </span>
+
+                </div>
+
+
+                <div id="results" aria-live="polite">
+
+                    <div class="empty-state">
+                        <span>◎</span>
+                        <p>Analysis results will appear here.</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WATCHLIST SECTION -->
+        <section class="watchlist-section" id="watchlist">
+
+            <div class="section-heading">
+                <span class="section-tag">02 / PROACTIVE PROTECTION</span>
+
+                <h2>Generate a Domain Watchlist</h2>
+
+                <p>
+                    Generate possible typo and lookalike variations
+                    of a bank domain for defensive monitoring.
+                </p>
+            </div>
+
+
+            <div class="watch-card">
+
+                <div class="watch-icon">◉</div>
+
+                <h3>Watchlist Generator</h3>
+
+                <p>
+                    Enter an official domain to generate possible
+                    suspicious variations.
+                </p>
+
+                <label for="watchDomain">BANK DOMAIN</label>
+
+                <input
+                    type="text"
+                    id="watchDomain"
+                    placeholder="Example: suryabank.in"
+                    value="suryabank.in"
+                >
+
+                <button
+                    class="scan-button"
+                    onclick="generateWatchlist()"
+                >
+                    Generate Watchlist →
+                </button>
+
+                <div id="watchResults" aria-live="polite"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="about-section" id="about">
+
+            <div class="section-heading">
+
+                <span class="section-tag">03 / OUR TECHNOLOGY</span>
+
+                <h2>How BANKSHIELD AI Works</h2>
+
+                <p>
+                    A simple defensive workflow to identify
+                    suspicious bank domain patterns.
+                </p>
+
+            </div>
+
+
+            <div class="steps">
+
+                <div class="step-card">
+                    <span class="step-number">01</span>
+                    <div class="step-icon">⌕</div>
+                    <h3>Input Domains</h3>
+                    <p>
+                        Provide reference bank domains and
+                        suspicious domains for comparison.
+                    </p>
+                </div>
+
+
+                <div class="step-card">
+                    <span class="step-number">02</span>
+                    <div class="step-icon">⌘</div>
+                    <h3>Analyze Similarity</h3>
+                    <p>
+                        Examine spelling differences, character
+                        substitutions and suspicious subdomains.
+                    </p>
+                </div>
+
+
+                <div class="step-card">
+                    <span class="step-number">03</span>
+                    <div class="step-icon">⚠</div>
+                    <h3>Generate Warning</h3>
+                    <p>
+                        Display a risk score and explainable
+                        reasons for further investigation.
+                    </p>
+                </div>
+
+
+                <div class="step-card">
+                    <span class="step-number">04</span>
+                    <div class="step-icon">✓</div>
+                    <h3>Take Action</h3>
+                    <p>
+                        Review suspicious results and report
+                        potential impersonation safely.
+                    </p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- TAKE ACTION -->
+        <section class="action-section" id="action">
+
+            <div class="action-card">
+
+                <div class="action-content">
+
+                    <span class="section-tag">04 / STAY PROTECTED</span>
+
+                    <h2>
+                        Think before you click.
+                        <span>Stay one step ahead.</span>
+                    </h2>
+
+                    <p>
+                        If you suspect a fake bank website, do not
+                        enter passwords, OTPs or personal information.
+                        Verify the domain through your bank's official
+                        communication channels.
+                    </p>
+
+                    <a
+                        href="https://cybercrime.gov.in/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="main-btn"
+                    >
+                        Report Cybercrime ↗
+                    </a>
+
+                </div>
+
+                <div class="action-symbol">🛡️</div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+
+        <a href="#home" class="logo">
+            🛡️ BANKSHIELD <span>AI</span>
+        </a>
+
+        <p>
+            Intelligent Early Warning System for Lookalike Bank Domains.
+        </p>
+
+        <div class="footer-bottom">
+            <span>© 2026 BANKSHIELD AI</span>
+            <span>Built for safer digital banking.</span>
+        </div>
+
+        <p class="disclaimer">
+            Disclaimer: This prototype performs name-based comparison
+            only. It does not verify domain ownership, registration,
+            website content or live phishing activity. Risk scores
+            are indicative and do not prove that a domain is malicious
+            or safe. Verify reference domains independently.
+        </p>
+
     </footer>
 
+
     <script src="script.js"></script>
+
 </body>
 </html>
