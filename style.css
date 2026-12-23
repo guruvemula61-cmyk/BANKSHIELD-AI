@@ -1,0 +1,258 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #080d18;
+    color: #f1f5f9;
+    line-height: 1.6;
+}
+
+/* NAVBAR */
+
+.navbar {
+    height: 75px;
+    padding: 0 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #0d1525;
+    border-bottom: 1px solid #1e293b;
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    color: #38bdf8;
+}
+
+.nav-links {
+    display: flex;
+    gap: 30px;
+}
+
+.nav-links a {
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.nav-links a:hover {
+    color: #38bdf8;
+}
+
+/* HERO SECTION */
+
+.hero {
+    min-height: 570px;
+    display: flex;
+    align-items: center;
+    padding: 80px 10%;
+    background:
+        radial-gradient(ellipse at 80% 30%, #12304c 0%, transparent 45%),
+        #080d18;
+}
+
+.hero-content {
+    max-width: 760px;
+}
+
+.tagline {
+    color: #38bdf8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 18px;
+}
+
+.hero h1 {
+    font-size: clamp(38px, 6vw, 66px);
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    color: #38bdf8;
+}
+
+.hero-content > p:not(.tagline) {
+    color: #94a3b8;
+    font-size: 16px;
+    max-width: 580px;
+    margin-bottom: 32px;
+}
+
+.main-btn {
+    display: inline-block;
+    padding: 14px 27px;
+    background: #0284c7;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+.main-btn:hover {
+    background: #0ea5e9;
+    transform: translateY(-2px);
+}
+
+/* SCANNER */
+
+.scanner {
+    text-align: center;
+    padding: 90px 8%;
+    background: #0d1525;
+}
+
+.scanner h2,
+.about h2 {
+    font-size: 34px;
+    margin-bottom: 12px;
+}
+
+.scanner > p:not(.tagline) {
+    color: #94a3b8;
+}
+
+.scan-box {
+    max-width: 700px;
+    margin: 35px auto 0;
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    background: #172235;
+    border: 1px solid #334155;
+    border-radius: 10px;
+}
+
+.scan-box input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 15px;
+}
+
+.scan-box input::placeholder {
+    color: #64748b;
+}
+
+.scan-box button {
+    padding: 14px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #0284c7;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.scan-box button:hover {
+    background: #0ea5e9;
+}
+
+#result {
+    max-width: 700px;
+    margin: 20px auto 0;
+    text-align: left;
+}
+
+/* FEATURES */
+
+.about {
+    padding: 90px 8%;
+    text-align: center;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-top: 40px;
+}
+
+.feature {
+    background: #111c2e;
+    padding: 30px 22px;
+    border: 1px solid #26364b;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+
+.feature:hover {
+    border-color: #38bdf8;
+    transform: translateY(-5px);
+}
+
+.feature h3 {
+    margin-bottom: 12px;
+    font-size: 17px;
+}
+
+.feature p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 25px;
+    text-align: center;
+    color: #64748b;
+    background: #0d1525;
+    border-top: 1px solid #1e293b;
+    font-size: 13px;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+    .navbar {
+        padding: 0 5%;
+        height: auto;
+        min-height: 70px;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding-top: 15px;
+        padding-bottom: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        flex-wrap: wrap;
+    }
+
+    .hero {
+        padding: 70px 7%;
+    }
+
+    .features {
+        grid-template-columns: 1fr;
+    }
+
+    .scan-box {
+        flex-direction: column;
+    }
+
+    .scan-box button {
+        width: 100%;
+    }
+}
