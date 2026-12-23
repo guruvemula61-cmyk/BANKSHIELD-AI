@@ -47,7 +47,6 @@ function escapeHTML(value) {
     })[char]);
 }
 
-
 function normalizeDomain(input) {
     let value = String(input || "").trim().toLowerCase();
 
@@ -100,13 +99,10 @@ function normalizeDomain(input) {
     return hostname;
 }
 
-
 function getBaseLabel(domain) {
     const parts = domain.split(".");
 
-    if (parts.length < 2) {
-        return domain;
-    }
+    if (parts.length < 2) return domain;
 
     const lastTwo = parts.slice(-2).join(".");
 
@@ -116,7 +112,6 @@ function getBaseLabel(domain) {
 
     return parts[parts.length - 2];
 }
-
 
 function getRegisteredDomain(domain) {
     const parts = domain.split(".");
@@ -131,7 +126,6 @@ function getRegisteredDomain(domain) {
 
     return parts.slice(-2).join(".");
 }
-
 
 function normalizeCharacters(value) {
     return value
@@ -177,7 +171,6 @@ function levenshtein(a, b) {
     return dp[rows - 1][cols - 1];
 }
 
-
 function similarity(a, b) {
     if (a === b) return 100;
 
@@ -188,7 +181,6 @@ function similarity(a, b) {
 
     return Math.round((1 - distance / length) * 100);
 }
-
 
 function hasAdjacentSwap(a, b) {
     if (a.length !== b.length) return false;
@@ -237,7 +229,6 @@ function analyzeDomain(candidateInput, officialDomains) {
     };
 
     for (const official of officialDomains) {
-
         let score = 0;
         const reasons = [];
 
@@ -265,16 +256,12 @@ function analyzeDomain(candidateInput, officialDomains) {
 
         const exactHost = candidate === official;
 
-        /* Exact reference match */
-
         if (exactHost) {
             score = 0;
             reasons.push(
                 "Exact hostname match with the supplied reference list."
             );
         }
-
-        /* Different hostname, but under reference domain */
 
         else if (candidate.endsWith("." + official)) {
             score = 10;
@@ -284,9 +271,6 @@ function analyzeDomain(candidateInput, officialDomains) {
         }
 
         else {
-
-            /* Similar bank name */
-
             if (
                 candidateBase === officialBase ||
                 candidateNormalized === officialNormalized
@@ -314,19 +298,13 @@ function analyzeDomain(candidateInput, officialDomains) {
                 );
             }
 
-            /* Adjacent character swap */
-
-            if (
-                hasAdjacentSwap(candidateBase, officialBase)
-            ) {
+            if (hasAdjacentSwap(candidateBase, officialBase)) {
                 score = Math.max(score, 70);
 
                 reasons.push(
                     "Possible adjacent-character transposition detected."
                 );
             }
-
-            /* Extra words */
 
             const extraWords = SUSPICIOUS_WORDS.filter(word =>
                 candidate.includes(word)
@@ -341,8 +319,6 @@ function analyzeDomain(candidateInput, officialDomains) {
                 );
             }
 
-            /* Bank name in subdomain */
-
             if (
                 candidate !== candidateRegistered &&
                 candidate.includes(officialBase) &&
@@ -355,8 +331,6 @@ function analyzeDomain(candidateInput, officialDomains) {
                 );
             }
 
-            /* Similar bank name under a different registered domain */
-
             if (
                 similarityScore >= 70 &&
                 !sameRegisteredDomain
@@ -367,8 +341,6 @@ function analyzeDomain(candidateInput, officialDomains) {
                     "Similar bank name appears under a different registered domain."
                 );
             }
-
-            /* Unusual suffix */
 
             const officialSuffix = official.split(".").slice(-1)[0];
             const candidateSuffix = candidateRegistered.split(".").slice(-1)[0];
@@ -426,7 +398,6 @@ function analyzeDomain(candidateInput, officialDomains) {
    ========================================== */
 
 function scanDomains() {
-
     const officialInput =
         document.getElementById("officialDomains").value;
 
@@ -480,12 +451,22 @@ function scanDomains() {
         analyzeDomain(item, officialDomains)
     );
 
+    /* UPDATED ANALYSIS SUMMARY */
+
     let html = `
         <div class="result-summary">
             <h3>Analysis Summary</h3>
+
             <p>
-                ${latestReport.length} domain(s) analyzed against
-                ${officialDomains.length} supplied reference domain(s).
+                <strong>Official Bank Domains:</strong>
+                ${officialDomains
+                    .map(domain => escapeHTML(domain))
+                    .join(", ")}
+            </p>
+
+            <p>
+                ${latestReport.length} suspicious domain(s) analyzed
+                against ${officialDomains.length} reference domain(s).
             </p>
         </div>
     `;
@@ -500,7 +481,6 @@ function scanDomains() {
     }
 
     latestReport.forEach(result => {
-
         const safeDomain = escapeHTML(result.domain);
 
         const cardClass = result.valid
@@ -571,14 +551,12 @@ function scanDomains() {
    ========================================== */
 
 async function copyReport() {
-
     if (!latestReport.length) return;
 
     let report = "BANKSHIELD AI - DOMAIN ANALYSIS\n";
     report += "================================\n\n";
 
     latestReport.forEach(item => {
-
         report += "Domain: " + item.domain + "\n";
         report += "Risk Score: " + item.score + "/100\n";
         report += "Risk Level: " + item.level + "\n";
@@ -609,7 +587,6 @@ async function copyReport() {
    ========================================== */
 
 function generateWatchlist() {
-
     const input = document.getElementById("watchDomain").value;
     const output = document.getElementById("watchResults");
 
@@ -631,8 +608,6 @@ function generateWatchlist() {
 
     const variants = new Set();
 
-    /* Common character substitutions */
-
     const substitutions = {
         "a": ["4"],
         "e": ["3"],
@@ -643,11 +618,9 @@ function generateWatchlist() {
     };
 
     for (let i = 0; i < base.length; i++) {
-
         const replacements = substitutions[base[i]] || [];
 
         replacements.forEach(replacement => {
-
             const changed =
                 base.slice(0, i) +
                 replacement +
@@ -657,10 +630,7 @@ function generateWatchlist() {
         });
     }
 
-    /* Adjacent character swaps */
-
     for (let i = 0; i < base.length - 1; i++) {
-
         if (base[i] === base[i + 1]) continue;
 
         const changed =
@@ -672,10 +642,7 @@ function generateWatchlist() {
         variants.add(changed + suffix);
     }
 
-    /* Missing character variants */
-
     for (let i = 1; i < base.length - 1; i++) {
-
         const changed =
             base.slice(0, i) +
             base.slice(i + 1);
@@ -735,7 +702,6 @@ function generateWatchlist() {
    ========================================== */
 
 function sendToChecker() {
-
     const list = window.generatedWatchlist || [];
 
     if (!list.length) {
@@ -743,10 +709,19 @@ function sendToChecker() {
         return;
     }
 
-    document.getElementById("suspiciousDomains").value =
-        list.join("\n");
+    const suspiciousInput =
+        document.getElementById("suspiciousDomains");
 
-    document.getElementById("scanner").scrollIntoView({
+    const scanner = document.getElementById("scanner");
+
+    if (!suspiciousInput || !scanner) {
+        alert("Scanner page is not available here.");
+        return;
+    }
+
+    suspiciousInput.value = list.join("\n");
+
+    scanner.scrollIntoView({
         behavior: "smooth"
     });
 }
@@ -757,9 +732,7 @@ function sendToChecker() {
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     console.log(
         "BANKSHIELD AI initialized successfully."
     );
-
 });
