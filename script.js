@@ -1,38 +1,169 @@
 
-const BANK_DOMAINS = [
-    { name: "State Bank of India", domain: "sbi.co.in" },
-    { name: "HDFC Bank", domain: "hdfcbank.com" },
-    { name: "ICICI Bank", domain: "icicibank.com" },
-    { name: "Axis Bank", domain: "axisbank.com" },
-    { name: "Punjab National Bank", domain: "pnbindia.in" },
-    { name: "Bank of Baroda", domain: "bankofbaroda.in" },
-    { name: "Canara Bank", domain: "canarabank.com" },
-    { name: "Union Bank of India", domain: "unionbankofindia.co.in" }
+"use strict";
+
+/* ==========================================
+   BANKSHIELD AI
+   Defensive Lookalike Domain Analysis
+   ========================================== */
+
+const COMMON_SUFFIXES = new Set([
+    "co.in", "firm.in", "net.in", "org.in",
+    "gen.in", "ind.in", "ac.in", "edu.in",
+    "gov.in", "com.au", "co.uk", "org.uk",
+    "ac.uk", "com.sg", "co.jp", "com.br"
+]);
+
+const SUSPICIOUS_WORDS = [
+    "login", "secure", "security", "verify",
+    "verification", "kyc", "update", "account",
+    "banking", "support", "signin", "confirm",
+    "customer", "wallet", "online"
 ];
 
-// Normalize domain names
-function normalizeDomain(domain) {
-    return domain
-        .toLowerCase()
-        .replace(/^https?:\/\//, "")
-        .replace(/^www\./, "")
-        .split("/")[0]
-        .split(":")[0]
-        .replace(/\.$/, "");
+const CONFUSABLES = {
+    "0": "o",
+    "1": "l",
+    "3": "e",
+    "4": "a",
+    "5": "s",
+    "7": "t",
+    "@": "a"
+};
+
+let latestReport = [];
+
+
+/* ==========================================
+   BASIC HELPERS
+   ========================================== */
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
 }
 
-// Calculate Levenshtein distance
+
+function normalizeDomain(input) {
+    let value = String(input || "").trim().toLowerCase();
+
+    if (!value) {
+        throw new Error("Empty domain");
+    }
+
+    if (/\s/.test(value)) {
+        throw new Error("Domain contains spaces");
+    }
+
+    if (!/^https?:\/\//i.test(value)) {
+        value = "https://" + value;
+    }
+
+    const url = new URL(value);
+
+    if (!["http:", "https:"].includes(url.protocol)) {
+        throw new Error("Unsupported URL protocol");
+    }
+
+    let hostname = url.hostname.toLowerCase();
+
+    if (
+        hostname.length > 253 ||
+        hostname.startsWith(".") ||
+        hostname.endsWith(".")
+    ) {
+        throw new Error("Invalid hostname");
+    }
+
+    if (!hostname.includes(".")) {
+        throw new Error("Enter a complete domain name");
+    }
+
+    const labels = hostname.split(".");
+
+    for (const label of labels) {
+        if (
+            !label ||
+            label.length > 63 ||
+            !/^[a-z0-9-]+$/.test(label) ||
+            label.startsWith("-") ||
+            label.endsWith("-")
+        ) {
+            throw new Error("Invalid domain format");
+        }
+    }
+
+    return hostname;
+}
+
+
+function getBaseLabel(domain) {
+    const parts = domain.split(".");
+
+    if (parts.length < 2) {
+        return domain;
+    }
+
+    const lastTwo = parts.slice(-2).join(".");
+
+    if (COMMON_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+        return parts[parts.length - 3];
+    }
+
+    return parts[parts.length - 2];
+}
+
+
+function getRegisteredDomain(domain) {
+    const parts = domain.split(".");
+
+    if (parts.length < 2) return domain;
+
+    const lastTwo = parts.slice(-2).join(".");
+
+    if (COMMON_SUFFIXES.has(lastTwo) && parts.length >= 3) {
+        return parts.slice(-3).join(".");
+    }
+
+    return parts.slice(-2).join(".");
+}
+
+
+function normalizeCharacters(value) {
+    return value
+        .split("")
+        .map(char => CONFUSABLES[char] || char)
+        .join("");
+}
+
+
+/* ==========================================
+   EDIT DISTANCE
+   ========================================== */
+
 function levenshtein(a, b) {
+    const rows = a.length + 1;
+    const cols = b.length + 1;
+
     const dp = Array.from(
-        { length: a.length + 1 },
-        () => Array(b.length + 1).fill(0)
+        { length: rows },
+        () => Array(cols).fill(0)
     );
 
-    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 0; i < rows; i++) {
+        dp[i][0] = i;
+    }
 
-    for (let i = 1; i <= a.length; i++) {
-        for (let j = 1; j <= b.length; j++) {
+    for (let j = 0; j < cols; j++) {
+        dp[0][j] = j;
+    }
+
+    for (let i = 1; i < rows; i++) {
+        for (let j = 1; j < cols; j++) {
             const cost = a[i - 1] === b[j - 1] ? 0 : 1;
 
             dp[i][j] = Math.min(
@@ -43,150 +174,592 @@ function levenshtein(a, b) {
         }
     }
 
-    return dp[a.length][b.length];
+    return dp[rows - 1][cols - 1];
 }
 
-// Similarity percentage
-function similarityScore(a, b) {
+
+function similarity(a, b) {
+    if (a === b) return 100;
+
     const distance = levenshtein(a, b);
-    return Math.round(
-        (1 - distance / Math.max(a.length, b.length)) * 100
+    const length = Math.max(a.length, b.length);
+
+    if (!length) return 100;
+
+    return Math.round((1 - distance / length) * 100);
+}
+
+
+function hasAdjacentSwap(a, b) {
+    if (a.length !== b.length) return false;
+
+    const differences = [];
+
+    for (let i = 0; i < a.length; i++) {
+        if (a[i] !== b[i]) differences.push(i);
+    }
+
+    if (differences.length !== 2) return false;
+
+    const [first, second] = differences;
+
+    return (
+        second === first + 1 &&
+        a[first] === b[second] &&
+        a[second] === b[first]
     );
 }
 
-// Analyze domain
-function analyzeDomain(input) {
-    const domain = normalizeDomain(input);
 
-    if (!/^(?=.{1,253}$)[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(domain)) {
+/* ==========================================
+   DOMAIN ANALYSIS
+   ========================================== */
+
+function analyzeDomain(candidateInput, officialDomains) {
+    let candidate;
+
+    try {
+        candidate = normalizeDomain(candidateInput);
+    } catch (error) {
         return {
-            error: "Please enter a valid domain name."
+            domain: candidateInput,
+            score: 0,
+            level: "INVALID",
+            reasons: [error.message],
+            valid: false
         };
     }
 
-    let highestMatch = 0;
-    let matchedBank = null;
+    let best = {
+        score: 0,
+        reasons: [],
+        official: ""
+    };
 
-    BANK_DOMAINS.forEach(bank => {
-        const score = similarityScore(domain, bank.domain);
+    for (const official of officialDomains) {
 
-        if (score > highestMatch) {
-            highestMatch = score;
-            matchedBank = bank;
+        let score = 0;
+        const reasons = [];
+
+        const candidateBase = getBaseLabel(candidate);
+        const officialBase = getBaseLabel(official);
+
+        const candidateRegistered = getRegisteredDomain(candidate);
+        const officialRegistered = getRegisteredDomain(official);
+
+        const candidateNormalized = normalizeCharacters(candidateBase);
+        const officialNormalized = normalizeCharacters(officialBase);
+
+        const distance = levenshtein(
+            candidateNormalized,
+            officialNormalized
+        );
+
+        const similarityScore = similarity(
+            candidateNormalized,
+            officialNormalized
+        );
+
+        const sameRegisteredDomain =
+            candidateRegistered === officialRegistered;
+
+        const exactHost = candidate === official;
+
+        /* Exact reference match */
+
+        if (exactHost) {
+            score = 0;
+            reasons.push(
+                "Exact hostname match with the supplied reference list."
+            );
         }
-    });
 
-    const exactMatch = BANK_DOMAINS.find(
-        bank => domain === bank.domain
-    );
+        /* Different hostname, but under reference domain */
 
-    const suspiciousWords = [
-        "login", "secure", "verify", "update",
-        "account", "banking", "signin", "support"
-    ];
+        else if (candidate.endsWith("." + official)) {
+            score = 10;
+            reasons.push(
+                "Hostname is a subdomain of a supplied reference domain."
+            );
+        }
 
-    const hasSuspiciousWord = suspiciousWords.some(
-        word => domain.split(".")[0].includes(word)
-    );
+        else {
 
-    const hasExtraSubdomain =
-        domain.split(".").length > 2;
+            /* Similar bank name */
 
-    let risk = 10;
+            if (
+                candidateBase === officialBase ||
+                candidateNormalized === officialNormalized
+            ) {
+                score = Math.max(score, 75);
 
-    if (highestMatch >= 85 && !exactMatch) {
-        risk += 55;
-    } else if (highestMatch >= 65 && !exactMatch) {
-        risk += 35;
-    } else if (highestMatch >= 45 && !exactMatch) {
-        risk += 20;
+                reasons.push(
+                    "Bank name contains a character substitution pattern."
+                );
+            }
+
+            else if (similarityScore >= 85) {
+                score = Math.max(score, 65);
+
+                reasons.push(
+                    "Very high spelling similarity to the reference bank name."
+                );
+            }
+
+            else if (similarityScore >= 70) {
+                score = Math.max(score, 45);
+
+                reasons.push(
+                    "Noticeable spelling similarity to the reference bank name."
+                );
+            }
+
+            /* Adjacent character swap */
+
+            if (
+                hasAdjacentSwap(candidateBase, officialBase)
+            ) {
+                score = Math.max(score, 70);
+
+                reasons.push(
+                    "Possible adjacent-character transposition detected."
+                );
+            }
+
+            /* Extra words */
+
+            const extraWords = SUSPICIOUS_WORDS.filter(word =>
+                candidate.includes(word)
+            );
+
+            if (extraWords.length > 0) {
+                score = Math.min(100, score + 15);
+
+                reasons.push(
+                    "Contains terms often used in imitation URLs: " +
+                    extraWords.join(", ")
+                );
+            }
+
+            /* Bank name in subdomain */
+
+            if (
+                candidate !== candidateRegistered &&
+                candidate.includes(officialBase) &&
+                candidateRegistered !== officialRegistered
+            ) {
+                score = Math.max(score, 85);
+
+                reasons.push(
+                    "Reference bank name appears in a subdomain, but the registered domain is different."
+                );
+            }
+
+            /* Similar bank name under a different registered domain */
+
+            if (
+                similarityScore >= 70 &&
+                !sameRegisteredDomain
+            ) {
+                score = Math.max(score, 65);
+
+                reasons.push(
+                    "Similar bank name appears under a different registered domain."
+                );
+            }
+
+            /* Unusual suffix */
+
+            const officialSuffix = official.split(".").slice(-1)[0];
+            const candidateSuffix = candidateRegistered.split(".").slice(-1)[0];
+
+            if (
+                candidateSuffix !== officialSuffix &&
+                similarityScore >= 70
+            ) {
+                score = Math.min(100, score + 10);
+
+                reasons.push(
+                    "Similar bank name uses a different domain ending."
+                );
+            }
+        }
+
+        score = Math.min(100, score);
+
+        if (score > best.score) {
+            best = {
+                score,
+                reasons,
+                official
+            };
+        }
     }
 
-    if (hasSuspiciousWord && !exactMatch) risk += 15;
-    if (hasExtraSubdomain && !exactMatch) risk += 10;
+    let level = "LOW";
 
-    risk = Math.min(risk, 100);
+    if (best.score >= 70) {
+        level = "HIGH";
+    } else if (best.score >= 40) {
+        level = "MEDIUM";
+    }
 
-    let status;
-
-    if (exactMatch) {
-        status = "REFERENCE DOMAIN MATCH";
-        risk = 0;
-    } else if (risk >= 65) {
-        status = "HIGH RISK";
-    } else if (risk >= 35) {
-        status = "MEDIUM RISK";
-    } else {
-        status = "LOW RISK";
+    if (best.reasons.length === 0) {
+        best.reasons.push(
+            "No strong lookalike pattern was detected against the supplied reference domains."
+        );
     }
 
     return {
-        domain,
-        risk,
-        status,
-        similarity: highestMatch,
-        matchedBank: matchedBank.name,
-        matchedDomain: matchedBank.domain,
-        exactMatch,
-        hasSuspiciousWord,
-        hasExtraSubdomain
+        domain: candidate,
+        score: best.score,
+        level,
+        reasons: best.reasons,
+        official: best.official,
+        valid: true
     };
 }
 
-// Display result on website
-function scanDomain() {
-    const input = document.getElementById("domainInput").value.trim();
-    const resultBox = document.getElementById("result");
 
-    if (!input) {
-        resultBox.innerHTML = "<p>Please enter a domain.</p>";
+/* ==========================================
+   SCANNER
+   ========================================== */
+
+function scanDomains() {
+
+    const officialInput =
+        document.getElementById("officialDomains").value;
+
+    const suspiciousInput =
+        document.getElementById("suspiciousDomains").value;
+
+    const results = document.getElementById("results");
+
+    const officialLines = officialInput
+        .split(/[\n,]+/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+    const suspiciousLines = suspiciousInput
+        .split(/\n/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+    if (!officialLines.length) {
+        results.innerHTML =
+            '<div class="empty-state">Please enter at least one reference domain.</div>';
         return;
     }
 
-    const result = analyzeDomain(input);
-
-    if (result.error) {
-        resultBox.innerHTML = `<p class="result-error">${result.error}</p>`;
+    if (!suspiciousLines.length) {
+        results.innerHTML =
+            '<div class="empty-state">Please enter suspicious domains to analyze.</div>';
         return;
     }
 
-    const color =
-        result.status === "HIGH RISK" ? "#ef4444" :
-        result.status === "MEDIUM RISK" ? "#f59e0b" :
-        "#22c55e";
+    const officialDomains = [];
+    const invalidReferences = [];
 
-    resultBox.innerHTML = `
-        <div style="
-            background:#111c2e;
-            padding:25px;
-            border:1px solid #334155;
-            border-radius:12px;
-        ">
-            <h3 style="color:${color}">
-                ${result.status}
-            </h3>
+    for (const item of officialLines) {
+        try {
+            officialDomains.push(normalizeDomain(item));
+        } catch (error) {
+            invalidReferences.push(item);
+        }
+    }
 
-            <h2 style="margin-top:15px">
-                Risk Score: ${result.risk}/100
-            </h2>
+    if (!officialDomains.length) {
+        results.innerHTML =
+            '<div class="empty-state">No valid reference domains were provided.</div>';
+        return;
+    }
 
-            <p style="margin-top:12px">
-                Domain: ${result.domain}
-            </p>
+    const uniqueCandidates = [...new Set(suspiciousLines)];
 
+    latestReport = uniqueCandidates.map(item =>
+        analyzeDomain(item, officialDomains)
+    );
+
+    let html = `
+        <div class="result-summary">
+            <h3>Analysis Summary</h3>
             <p>
-                Closest reference: ${result.matchedDomain}
-            </p>
-
-            <p>
-                Similarity: ${result.similarity}%
-            </p>
-
-            <p style="margin-top:15px;color:#94a3b8">
-                ${result.exactMatch
-                    ? "Exact match in the reference bank-domain list. This is not a guarantee of website safety."
-                    : "Similarity-based screening only. Further verification is required."}
+                ${latestReport.length} domain(s) analyzed against
+                ${officialDomains.length} supplied reference domain(s).
             </p>
         </div>
     `;
+
+    if (invalidReferences.length) {
+        html += `
+            <div class="result-card risk-medium">
+                <h3>Invalid reference entries</h3>
+                <p>${invalidReferences.map(escapeHTML).join(", ")}</p>
+            </div>
+        `;
+    }
+
+    latestReport.forEach(result => {
+
+        const safeDomain = escapeHTML(result.domain);
+
+        const cardClass = result.valid
+            ? "risk-" + result.level.toLowerCase()
+            : "risk-medium";
+
+        const scoreLabel = result.valid
+            ? result.score + "/100"
+            : "N/A";
+
+        const reasons = result.reasons
+            .map(reason => `<li>${escapeHTML(reason)}</li>`)
+            .join("");
+
+        html += `
+            <div class="result-card ${cardClass}">
+
+                <div class="result-heading">
+                    <h3>${safeDomain}</h3>
+                    <span class="risk-score">${scoreLabel}</span>
+                </div>
+
+                <p>
+                    ${result.valid
+                        ? "Risk category: " + escapeHTML(result.level)
+                        : "Invalid domain input"}
+                </p>
+
+                ${result.valid ? `
+                    <div class="risk-bar">
+                        <span style="width:${result.score}%"></span>
+                    </div>
+                ` : ""}
+
+                <ul class="reason-list">
+                    ${reasons}
+                </ul>
+
+                ${result.official ? `
+                    <p>
+                        Compared with:
+                        ${escapeHTML(result.official)}
+                    </p>
+                ` : ""}
+
+            </div>
+        `;
+    });
+
+    html += `
+        <div class="result-actions">
+            <button onclick="copyReport()">Copy Report</button>
+            <button onclick="sendToChecker()">Send to Checker</button>
+        </div>
+
+        <p class="watch-note">
+            Scores are heuristic indicators, not proof of phishing.
+            No live website or domain registration checks were performed.
+        </p>
+    `;
+
+    results.innerHTML = html;
 }
+
+
+/* ==========================================
+   COPY REPORT
+   ========================================== */
+
+async function copyReport() {
+
+    if (!latestReport.length) return;
+
+    let report = "BANKSHIELD AI - DOMAIN ANALYSIS\n";
+    report += "================================\n\n";
+
+    latestReport.forEach(item => {
+
+        report += "Domain: " + item.domain + "\n";
+        report += "Risk Score: " + item.score + "/100\n";
+        report += "Risk Level: " + item.level + "\n";
+
+        report += "Reasons:\n";
+
+        item.reasons.forEach(reason => {
+            report += "- " + reason + "\n";
+        });
+
+        report += "\n";
+    });
+
+    report +=
+        "Note: Heuristic analysis only. Not proof of phishing or safety.";
+
+    try {
+        await navigator.clipboard.writeText(report);
+        alert("Analysis report copied successfully!");
+    } catch (error) {
+        alert("Clipboard access unavailable. Please copy the report manually.");
+    }
+}
+
+
+/* ==========================================
+   WATCHLIST GENERATOR
+   ========================================== */
+
+function generateWatchlist() {
+
+    const input = document.getElementById("watchDomain").value;
+    const output = document.getElementById("watchResults");
+
+    let domain;
+
+    try {
+        domain = normalizeDomain(input);
+    } catch (error) {
+        output.innerHTML = `
+            <div class="empty-state">
+                ${escapeHTML(error.message)}
+            </div>
+        `;
+        return;
+    }
+
+    const base = getBaseLabel(domain);
+    const suffix = domain.slice(base.length);
+
+    const variants = new Set();
+
+    /* Common character substitutions */
+
+    const substitutions = {
+        "a": ["4"],
+        "e": ["3"],
+        "i": ["1"],
+        "o": ["0"],
+        "s": ["5"],
+        "l": ["1"]
+    };
+
+    for (let i = 0; i < base.length; i++) {
+
+        const replacements = substitutions[base[i]] || [];
+
+        replacements.forEach(replacement => {
+
+            const changed =
+                base.slice(0, i) +
+                replacement +
+                base.slice(i + 1);
+
+            variants.add(changed + suffix);
+        });
+    }
+
+    /* Adjacent character swaps */
+
+    for (let i = 0; i < base.length - 1; i++) {
+
+        if (base[i] === base[i + 1]) continue;
+
+        const changed =
+            base.slice(0, i) +
+            base[i + 1] +
+            base[i] +
+            base.slice(i + 2);
+
+        variants.add(changed + suffix);
+    }
+
+    /* Missing character variants */
+
+    for (let i = 1; i < base.length - 1; i++) {
+
+        const changed =
+            base.slice(0, i) +
+            base.slice(i + 1);
+
+        if (changed.length >= 3) {
+            variants.add(changed + suffix);
+        }
+    }
+
+    variants.delete(domain);
+
+    const list = [...variants].slice(0, 30);
+
+    if (!list.length) {
+        output.innerHTML = `
+            <div class="empty-state">
+                No variations could be generated.
+            </div>
+        `;
+        return;
+    }
+
+    let html = `
+        <div class="result-card">
+            <h3>Generated Watchlist</h3>
+            <p>
+                ${list.length} possible variations generated.
+                These are guesses, not confirmed registered domains.
+            </p>
+        </div>
+    `;
+
+    list.forEach(item => {
+        html += `
+            <div class="watch-item">
+                ${escapeHTML(item)}
+            </div>
+        `;
+    });
+
+    html += `
+        <div class="result-actions">
+            <button onclick="sendToChecker()">
+                Send to Checker
+            </button>
+        </div>
+    `;
+
+    output.innerHTML = html;
+
+    window.generatedWatchlist = list;
+}
+
+
+/* ==========================================
+   SEND WATCHLIST TO SCANNER
+   ========================================== */
+
+function sendToChecker() {
+
+    const list = window.generatedWatchlist || [];
+
+    if (!list.length) {
+        alert("Generate a watchlist first.");
+        return;
+    }
+
+    document.getElementById("suspiciousDomains").value =
+        list.join("\n");
+
+    document.getElementById("scanner").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+
+/* ==========================================
+   INITIALIZATION
+   ========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    console.log(
+        "BANKSHIELD AI initialized successfully."
+    );
+
+});
