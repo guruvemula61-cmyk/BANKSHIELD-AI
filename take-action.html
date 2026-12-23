@@ -1,0 +1,206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061426">
+  <title>Take Action | BANKSHIELD AI</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 22px;
+    }
+
+    .action-card {
+      padding: 28px;
+      background: linear-gradient(145deg,#102b47,#091b30);
+      border: 1px solid rgba(85,230,208,.2);
+      border-radius: 15px;
+      transition: .35s;
+      animation: actionAppear .7s ease both;
+    }
+
+    .action-card:hover {
+      transform: translateY(-7px);
+      border-color: #55e6d0;
+      box-shadow: 0 12px 35px rgba(85,230,208,.1);
+    }
+
+    .action-card:nth-child(2) { animation-delay: .1s; }
+    .action-card:nth-child(3) { animation-delay: .2s; }
+    .action-card:nth-child(4) { animation-delay: .3s; }
+
+    .action-icon {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+
+    .action-card h3 {
+      color: #55e6d0;
+      margin-bottom: 10px;
+    }
+
+    .action-card p {
+      color: #a9bdd3;
+    }
+
+    .warning-panel {
+      margin-top: 35px;
+      padding: 28px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,82,109,.4);
+      background: rgba(255,82,109,.07);
+    }
+
+    .warning-panel h2 {
+      color: #ff7188;
+      margin-bottom: 12px;
+    }
+
+    .safety-list {
+      list-style: none;
+      margin-top: 18px;
+    }
+
+    .safety-list li {
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      color: #d8e7f5;
+    }
+
+    .official-link {
+      display: inline-block;
+      margin-top: 12px;
+      color: #55e6d0;
+      font-weight: bold;
+    }
+
+    @keyframes actionAppear {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media(max-width:650px) {
+      .action-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+    <a href="how-it-works.html">How it works</a>
+    <a class="active" href="take-action.html">Take action</a>
+    <a href="spot-the-fake.html">Spot the fake</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <span class="section-tag">SECURITY AWARENESS</span>
+  <h1>Take <span style="color:#55e6d0">Action</span></h1>
+  <p>Recognize suspicious domains. Make safer digital decisions.</p>
+</section>
+
+<section class="content-section">
+
+  <div class="section-heading">
+    <span class="section-tag">YOUR DIGITAL SAFETY GUIDE</span>
+    <h2>See something suspicious?</h2>
+    <p>Follow these practical steps to protect your information.</p>
+  </div>
+
+  <div class="action-grid">
+
+    <div class="action-card">
+      <div class="action-icon">🚫</div>
+      <h3>1. Do Not Interact</h3>
+      <p>
+        Avoid opening suspicious links or entering
+        personal and banking information on unfamiliar websites.
+      </p>
+    </div>
+
+    <div class="action-card">
+      <div class="action-icon">🏦</div>
+      <h3>2. Verify Officially</h3>
+      <p>
+        Contact your bank using its official app,
+        verified website or published customer-care details.
+      </p>
+    </div>
+
+    <div class="action-card">
+      <div class="action-icon">📸</div>
+      <h3>3. Preserve Evidence</h3>
+      <p>
+        Keep relevant messages, sender details and
+        screenshots if you need to report a suspicious link.
+      </p>
+    </div>
+
+    <div class="action-card">
+      <div class="action-icon">📢</div>
+      <h3>4. Report the Concern</h3>
+      <p>
+        Report suspected cybercrime through India's
+        official cybercrime reporting portal.
+      </p>
+      <a
+        class="official-link"
+        href="https://cybercrime.gov.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Visit National Cyber Crime Portal →
+      </a>
+    </div>
+
+  </div>
+
+  <div class="warning-panel">
+    <h2>⚠️ Important Safety Reminder</h2>
+
+    <ul class="safety-list">
+      <li>✓ Never share your OTP, PIN or banking password.</li>
+      <li>✓ Never trust a website only because its design looks familiar.</li>
+      <li>✓ Check the domain carefully before using a banking service.</li>
+      <li>✓ Use official bank communication channels for verification.</li>
+      <li>✓ A low scanner score does not guarantee website safety.</li>
+    </ul>
+  </div>
+
+  <div class="feature-card" style="margin-top:35px;text-align:center">
+    <div class="feature-icon">🔎</div>
+    <h3>Want to check a domain name?</h3>
+    <p>Use BANKSHIELD AI's domain comparison prototype.</p>
+    <a href="scanner.html">Open Domain Scanner →</a>
+  </div>
+
+</section>
+</main>
+
+<footer class="footer">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+  <p>Promoting awareness and safer digital banking practices.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+  </div>
+  <p class="copyright">© 2026 BANKSHIELD AI | Academic Project</p>
+</footer>
+
+</body>
+</html>
