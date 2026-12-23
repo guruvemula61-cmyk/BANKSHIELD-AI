@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061426">
+  <title>Domain Watchlist | BANKSHIELD AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a class="active" href="watchlist.html">Watchlist</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="take-action.html">Take action</a>
+    <a href="spot-the-fake.html">Spot the fake</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <span class="section-tag">DOMAIN MONITORING CONCEPT</span>
+  <h1>Domain <span style="color:#55e6d0">Watchlist</span></h1>
+  <p>Explore possible variations of a trusted bank domain.</p>
+</section>
+
+<section class="content-section">
+
+  <div class="watchlist-box">
+
+    <div style="text-align:center;margin-bottom:25px">
+      <div style="font-size:48px">📡</div>
+      <h2>Generate a domain watchlist</h2>
+      <p style="color:#a9bdd3">
+        Find possible typo and character-substitution variations.
+      </p>
+    </div>
+
+    <label for="watchDomain">Official Bank Domain</label>
+
+    <input
+      id="watchDomain"
+      type="text"
+      placeholder="Example: suryabank.in"
+      value="suryabank.in"
+    >
+
+    <button class="primary-btn" onclick="generateWatchlist()">
+      Generate Watchlist →
+    </button>
+
+    <div style="margin-top:25px;padding:18px;background:#0a1d33;border-radius:10px">
+      <h3 style="color:#55e6d0">What does this do?</h3>
+      <p style="color:#a9bdd3;margin-top:8px">
+        The prototype generates hypothetical domain-name variations
+        using common character changes, omissions and adjacent swaps.
+      </p>
+    </div>
+
+  </div>
+
+  <div id="watchResults">
+    <div class="empty-state">
+      <h3>Your watchlist is waiting</h3>
+      <p>Enter a domain to generate possible variations.</p>
+    </div>
+  </div>
+
+  <div class="feature-card" style="margin-top:30px">
+    <div class="feature-icon">⚠️</div>
+    <h3>Important Security Notice</h3>
+    <p>
+      Generated variations are hypothetical suggestions.
+      They are not confirmed registered domains or evidence
+      of phishing activity. Verify concerns through official channels.
+    </p>
+    <a href="scanner.html">Open Domain Scanner →</a>
+  </div>
+
+</section>
+</main>
+
+<footer class="footer">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+  <p>Intelligent early-warning prototype for domain awareness.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="take-action.html">Take Action</a>
+  </div>
+  <p class="copyright">© 2026 BANKSHIELD AI | Academic Project</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
