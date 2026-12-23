@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061426">
+  <title>Spot the Fake | BANKSHIELD AI</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .quiz-container {
+      max-width: 750px;
+      margin: auto;
+      padding: 30px;
+      background: linear-gradient(145deg,#102b47,#091b30);
+      border: 1px solid rgba(85,230,208,.25);
+      border-radius: 18px;
+      box-shadow: 0 15px 45px rgba(0,0,0,.2);
+    }
+
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      color: #a9bdd3;
+    }
+
+    .quiz-progress {
+      height: 8px;
+      background: #203a55;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .quiz-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #55e6d0;
+      transition: width .4s;
+    }
+
+    .domain-display {
+      text-align: center;
+      padding: 35px 15px;
+      background: #071a2e;
+      border: 1px solid rgba(85,230,208,.2);
+      border-radius: 13px;
+      margin-bottom: 25px;
+    }
+
+    .domain-display small {
+      color: #55e6d0;
+      letter-spacing: 2px;
+      font-weight: bold;
+    }
+
+    .domain-display h2 {
+      font-family: monospace;
+      font-size: clamp(20px,4vw,34px);
+      margin-top: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .quiz-choice {
+      padding: 18px;
+      background: #12314d;
+      border: 1px solid #31516e;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: .25s;
+    }
+
+    .quiz-choice:hover:not(:disabled) {
+      border-color: #55e6d0;
+      transform: translateY(-3px);
+    }
+
+    .quiz-choice:disabled {
+      cursor: not-allowed;
+      opacity: .85;
+    }
+
+    .quiz-feedback {
+      margin-top: 22px;
+      padding: 18px;
+      border-radius: 10px;
+      display: none;
+      animation: quizReveal .4s ease;
+    }
+
+    .correct-feedback {
+      display: block;
+      background: rgba(85,230,208,.1);
+      border: 1px solid #55e6d0;
+    }
+
+    .wrong-feedback {
+      display: block;
+      background: rgba(255,82,109,.1);
+      border: 1px solid #ff526d;
+    }
+
+    .next-button {
+      display: none;
+      margin-top: 20px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .quiz-result {
+      display: none;
+      text-align: center;
+      padding: 35px 15px;
+    }
+
+    .quiz-result .result-emoji {
+      font-size: 65px;
+    }
+
+    .score-number {
+      font-size: 55px;
+      color: #55e6d0;
+      font-weight: 800;
+      margin: 15px 0;
+    }
+
+    .quiz-result p {
+      color: #a9bdd3;
+    }
+
+    @keyframes quizReveal {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media(max-width:550px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+
+      .quiz-container {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="take-action.html">Take action</a>
+    <a class="active" href="spot-the-fake.html">Spot the fake</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <span class="section-tag">INTERACTIVE CYBERSECURITY CHALLENGE</span>
+  <h1>Spot the <span style="color:#55e6d0">Fake</span></h1>
+  <p>Can you identify suspicious bank domain patterns?</p>
+</section>
+
+<section class="content-section">
+
+  <div class="quiz-container">
+
+    <div id="quizGame">
+
+      <div class="quiz-top">
+        <span id="questionNumber">QUESTION 1 / 8</span>
+        <span id="scoreDisplay">⭐ Score: 0</span>
+      </div>
+
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="domain-display">
+        <small>EXAMINE THIS DOMAIN</small>
+        <h2 id="domainText">suryabank.in</h2>
+      </div>
+
+      <h3 style="text-align:center;margin-bottom:20px">
+        What is your assessment?
+      </h3>
+
+      <div class="quiz-options">
+        <button class="quiz-choice" id="officialBtn"
+          onclick="answerQuiz('official')">
+          🏦 Official Reference
+        </button>
+
+        <button class="quiz-choice" id="suspiciousBtn"
+          onclick="answerQuiz('suspicious')">
+          ⚠️ Suspicious Pattern
+        </button>
+      </div>
+
+      <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
+
+      <button class="primary-btn next-button" id="nextBtn"
+        onclick="nextQuestion()">
+        Next Question →
+      </button>
+
+    </div>
+
+    <div class="quiz-result" id="quizResult" aria-live="polite">
+      <div class="result-emoji" id="resultEmoji">🏆</div>
+      <h2>Challenge Completed!</h2>
+      <div class="score-number" id="finalScore">0 / 8</div>
+      <p id="resultMessage"></p>
+      <button class="primary-btn" onclick="restartQuiz()" style="margin-top:25px">
+        Play Again ↻
+      </button>
+    </div>
+
+  </div>
+
+  <div class="feature-card" style="margin-top:30px">
+    <h3>Learning tip 💡</h3>
+    <p>
+      Carefully examine spelling, unusual characters,
+      additional words and domain endings. A familiar-looking
+      name does not establish that a website is authentic.
+    </p>
+    <p style="margin-top:10px;color:#a9bdd3;font-size:13px">
+      All quiz domains are fictional examples for cybersecurity education.
+      The official reference label is based only on the quiz's supplied
+      reference list, not independent website verification.
+    </p>
+  </div>
+
+</section>
+</main>
+
+<footer class="footer">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+  <p>Learn to recognize potential lookalike domain patterns.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+  </div>
+  <p class="copyright">© 2026 BANKSHIELD AI | Academic Project</p>
+</footer>
+
+<script>
+const questions = [
+  {
+    domain: "suryabank.in",
+    answer: "official",
+    explanation: "This exactly matches the fictional reference domain supplied for this quiz."
+  },
+  {
+    domain: "sury4bank.in",
+    answer: "suspicious",
+    explanation: "The number 4 replaces the letter a. This is a character-substitution pattern."
+  },
+  {
+    domain: "suryabank-kyc.com",
+    answer: "suspicious",
+    explanation: "An additional KYC-related term and a different domain ending are present."
+  },
+  {
+    domain: "suryabamk.in",
+    answer: "suspicious",
+    explanation: "The letter m replaces the expected letter n in the bank name."
+  },
+  {
+    domain: "suryabank.in",
+    answer: "official",
+    explanation: "This matches the fictional reference domain exactly."
+  },
+  {
+    domain: "suryabank.in.verify-login.xyz",
+    answer: "suspicious",
+    explanation: "The bank-like name appears in a subdomain of a different main domain."
+  },
+  {
+    domain: "weather-news.org",
+    answer: "suspicious",
+    explanation: "This does not match the supplied fictional bank reference domain."
+  },
+  {
+    domain: "surya-bank-login.com",
+    answer: "suspicious",
+    explanation: "Additional login-related wording and a different domain ending are present."
+  }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let answered = false;
+
+function showQuestion() {
+  const q = questions[currentQuestion];
+
+  document.getElementById("domainText").textContent = q.domain;
+  document.getElementById("questionNumber").textContent =
+    `QUESTION ${currentQuestion + 1} / ${questions.length}`;
+
+  document.getElementById("scoreDisplay").textContent =
+    `⭐ Score: ${score}`;
+
+  document.getElementById("progressBar").style.width =
+    `${(currentQuestion / questions.length) * 100}%`;
+
+  document.getElementById("quizFeedback").className = "quiz-feedback";
+  document.getElementById("quizFeedback").textContent = "";
+
+  document.getElementById("nextBtn").style.display = "none";
+
+  document.getElementById("officialBtn").disabled = false;
+  document.getElementById("suspiciousBtn").disabled = false;
+
+  answered = false;
+}
+
+function answerQuiz(choice) {
+  if (answered) return;
+
+  answered = true;
+
+  const q = questions[currentQuestion];
+  const correct = choice === q.answer;
+
+  if (correct) score++;
+
+  const feedback = document.getElementById("quizFeedback");
+
+  feedback.className = "quiz-feedback " +
+    (correct ? "correct-feedback" : "wrong-feedback");
+
+  feedback.innerHTML = `
+    <h3>${correct ? "✓ Correct Answer!" : "✕ Not Quite!"}</h3>
+    <p style="margin-top:8px">${q.explanation}</p>
+    <p style="margin-top:8px">
+      <strong>Expected answer:</strong>
+      ${q.answer === "official" ? "Official Reference" : "Suspicious Pattern"}
+    </p>
+  `;
+
+  document.getElementById("scoreDisplay").textContent =
+    `⭐ Score: ${score}`;
+
+  document.getElementById("officialBtn").disabled = true;
+  document.getElementById("suspiciousBtn").disabled = true;
+
+  document.getElementById("nextBtn").style.display = "inline-block";
+
+  document.getElementById("nextBtn").textContent =
+    currentQuestion === questions.length - 1
+      ? "View Final Score →"
+      : "Next Question →";
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  currentQuestion++;
+
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("quizGame").style.display = "none";
+  document.getElementById("quizResult").style.display = "block";
+
+  document.getElementById("finalScore").textContent =
+    `${score} / ${questions.length}`;
+
+  document.getElementById("progressBar").style.width = "100%";
+
+  let message;
+
+  if (score === 8) {
+    message = "Excellent! You identified every example correctly.";
+  } else if (score >= 5) {
+    message = "Good work! Keep practising domain awareness.";
+  } else {
+    message = "Keep learning! Review the explanations and try again.";
+  }
+
+  document.getElementById("resultMessage").textContent = message;
+
+  document.getElementById("resultEmoji").textContent =
+    score >= 7 ? "🏆" : score >= 5 ? "⭐" : "📚";
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  score = 0;
+  answered = false;
+
+  document.getElementById("quizGame").style.display = "block";
+  document.getElementById("quizResult").style.display = "none";
+
+  showQuestion();
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
