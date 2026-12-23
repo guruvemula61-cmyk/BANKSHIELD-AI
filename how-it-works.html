@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#061426">
+  <title>How It Works | BANKSHIELD AI</title>
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    .process-timeline {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    .process-card {
+      position: relative;
+      padding: 32px;
+      min-height: 230px;
+      border: 1px solid rgba(85,230,208,.2);
+      background: linear-gradient(145deg,#102b47,#091b30);
+      border-radius: 16px;
+      overflow: hidden;
+      animation: processAppear .8s ease both;
+      transition: .35s;
+    }
+
+    .process-card:nth-child(2) { animation-delay: .15s; }
+    .process-card:nth-child(3) { animation-delay: .3s; }
+    .process-card:nth-child(4) { animation-delay: .45s; }
+
+    .process-card:hover {
+      transform: translateY(-8px);
+      border-color: #55e6d0;
+      box-shadow: 0 12px 35px rgba(85,230,208,.1);
+    }
+
+    .process-number {
+      position: absolute;
+      right: 20px;
+      top: 5px;
+      font-size: 65px;
+      font-weight: 800;
+      color: rgba(85,230,208,.08);
+    }
+
+    .process-icon {
+      font-size: 38px;
+      margin-bottom: 15px;
+    }
+
+    .process-card h3 {
+      color: #55e6d0;
+      margin-bottom: 10px;
+    }
+
+    .process-card p {
+      color: #a9bdd3;
+    }
+
+    .process-label {
+      color: #35baff;
+      font-size: 11px;
+      letter-spacing: 2px;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .workflow-banner {
+      margin-top: 45px;
+      padding: 30px;
+      border: 1px solid rgba(85,230,208,.2);
+      background: #0b2039;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .workflow-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .workflow-node {
+      padding: 12px 18px;
+      background: #123654;
+      border: 1px solid #55e6d0;
+      border-radius: 8px;
+      color: #55e6d0;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .workflow-arrow {
+      color: #55e6d0;
+      font-size: 20px;
+    }
+
+    @keyframes processAppear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media(max-width:650px) {
+      .process-timeline {
+        grid-template-columns: 1fr;
+      }
+
+      .workflow-arrow {
+        transform: rotate(90deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header class="navbar">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+
+  <nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+    <a class="active" href="how-it-works.html">How it works</a>
+    <a href="take-action.html">Take action</a>
+    <a href="spot-the-fake.html">Spot the fake</a>
+  </nav>
+</header>
+
+<main>
+
+<section class="page-hero">
+  <span class="section-tag">BEHIND THE TECHNOLOGY</span>
+  <h1>How It <span style="color:#55e6d0">Works</span></h1>
+  <p>Four simple stages. One intelligent early-warning approach.</p>
+</section>
+
+<section class="content-section">
+
+  <div class="section-heading">
+    <span class="section-tag">SYSTEM WORKFLOW</span>
+    <h2>From domain input to risk awareness.</h2>
+    <p>
+      BANKSHIELD AI applies explainable name-based
+      comparison to highlight potential lookalike patterns.
+    </p>
+  </div>
+
+  <div class="process-timeline">
+
+    <div class="process-card">
+      <span class="process-number">01</span>
+      <div class="process-icon">🏦</div>
+      <div class="process-label">STAGE 01</div>
+      <h3>Reference Input</h3>
+      <p>
+        The user supplies an official bank domain
+        as the reference for comparison.
+      </p>
+    </div>
+
+    <div class="process-card">
+      <span class="process-number">02</span>
+      <div class="process-icon">🔎</div>
+      <div class="process-label">STAGE 02</div>
+      <h3>Domain Analysis</h3>
+      <p>
+        The prototype normalizes domain names and
+        compares their character patterns.
+      </p>
+    </div>
+
+    <div class="process-card">
+      <span class="process-number">03</span>
+      <div class="process-icon">📊</div>
+      <div class="process-label">STAGE 03</div>
+      <h3>Risk Assessment</h3>
+      <p>
+        Similarity and selected suspicious indicators
+        contribute to an explainable risk score.
+      </p>
+    </div>
+
+    <div class="process-card">
+      <span class="process-number">04</span>
+      <div class="process-icon">🛡️</div>
+      <div class="process-label">STAGE 04</div>
+      <h3>Early Warning</h3>
+      <p>
+        Results show potential concerns and help
+        users decide to verify through official channels.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="workflow-banner">
+    <span class="section-tag">PROCESS OVERVIEW</span>
+    <h2 style="margin-top:10px">System Architecture</h2>
+
+    <div class="workflow-line">
+      <div class="workflow-node">Domain Input</div>
+      <span class="workflow-arrow">→</span>
+      <div class="workflow-node">Normalization</div>
+      <span class="workflow-arrow">→</span>
+      <div class="workflow-node">Similarity Analysis</div>
+      <span class="workflow-arrow">→</span>
+      <div class="workflow-node">Risk Result</div>
+    </div>
+  </div>
+
+  <div class="feature-card" style="margin-top:35px">
+    <h3>What makes the result explainable?</h3>
+    <p>
+      Instead of showing only a score, the prototype
+      displays the indicators contributing to the result.
+      This helps users understand why a domain was flagged.
+    </p>
+    <a href="scanner.html">Try the scanner →</a>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  <a href="index.html" class="logo">🛡 BANKSHIELD <span>AI</span></a>
+  <p>Making domain-name risk patterns easier to understand.</p>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="scanner.html">Scanner</a>
+    <a href="watchlist.html">Watchlist</a>
+  </div>
+  <p class="copyright">© 2026 BANKSHIELD AI | Academic Project</p>
+</footer>
+
+</body>
+</html>
